@@ -9,7 +9,7 @@ permalink: /blog/
 <ul class="post-list">
   <!-- the e-means posts live on e-means.github.io; listed here as links, newest first (2026-12-03) -->
   <li>
-    <a href="https://e-means.github.io/balanced.html">Balanced e-means: clusters of equal size, trained by gradient descent&nbsp;&#8599;</a>
+    <a href="https://e-means.github.io/balanced.html">Balanced e-means: lightning fast balanced clustering&nbsp;&#8599;</a>
     <time datetime="2026-11-26">Nov 26, 2026</time>
   </li>
   <li>
