@@ -173,6 +173,12 @@
   .katex-display{overflow-x:auto; overflow-y:hidden; padding:4px 0;}
   h2[id], li[id]{scroll-margin-top:16px;}
   a:focus-visible, summary:focus-visible, button:focus-visible{outline:2px solid #1d3557; outline-offset:2px;}
+  /* printing: tables wrap instead of scrolling, so no column is cut at the page edge */
+  @media print{
+    .coef-scroll{overflow:visible;}
+    table.coef{font-size:0.8em;}
+    table.coef th, table.coef td{white-space:normal; padding:5px 6px;}
+  }
 </style>
 <link rel="stylesheet" href="assets/mobile-header.css">
 <script defer src="assets/mobile-header.js"></script>
@@ -226,7 +232,7 @@
     come from the same distribution, but underperforms when they don't (for example, text queries searching
     images). CwA learns the index for this target query distribution: an auction splits the database into balanced
     clusters, and a small neural network learns which clusters to scan for each query. Out of distribution, it
-    greatly improves the trade-off between recall and queries per second (QPS).</p>
+    significantly improves the trade-off between recall and queries per second (QPS).</p>
     <p class="dek-links"><a href="https://arxiv.org/abs/2607.13728" target="_blank" rel="noopener">[Paper]</a> &middot; <a href="https://e-means.github.io/balanced.html" target="_blank" rel="noopener">[e-means-balanced]</a></p>
   </div>
 </header>
@@ -234,14 +240,14 @@
 <main class="wrap">
 
 <figure>
-  <a href="assets/figs/ood_pair.svg" target="_blank" rel="noopener"><picture><source media="(max-width:600px)" srcset="assets/figs/ood_pair_stacked.svg"><img src="assets/figs/ood_pair.svg" alt="Recall@10 against selectivity on Text-to-Image and LAION. The two CwA curves are well above K-Means, Neural LSH, USP and BLISS, and the gap is largest on LAION."></picture></a>
-  <figcaption>Recall@10 (the share of the 10 true nearest neighbours that the search finds) against the share
-  of the database scanned (the selectivity), on the two out-of-distribution datasets of the paper, 1M vectors in
+  <a href="assets/figs/hero_qps.svg" target="_blank" rel="noopener"><picture><source media="(max-width:600px)" srcset="assets/figs/hero_qps_stacked.svg"><img src="assets/figs/hero_qps.svg" alt="Recall@10 against queries per second on Text-to-Image and LAION. Both CwA curves serve more queries per second than K-Means, Neural LSH, USP and BLISS at the same recall, and the gap is largest on LAION."></picture></a>
+  <figcaption>Recall@10 (the share of the 10 true nearest neighbours that the search finds) against the number of
+  queries per second (QPS) on one CPU thread, on the two out-of-distribution datasets of the paper, 1M vectors in
   256 clusters.</figcaption>
 </figure>
 
 <p>CwA (Cluster with Auctions)<sup class="cite"><a href="#ref1" id="cite1">[1]</a></sup> is an algorithm to optimize an
-inverted file index (IVF, Sivic and Zisserman<sup class="cite"><a href="#ref2" id="cite2">[2]</a></sup>) for a target
+inverted file index (IVF, Moffat and Zobel<sup class="cite"><a href="#ref2" id="cite2">[2]</a></sup>, Sivic and Zisserman<sup class="cite"><a href="#ref3" id="cite3">[3]</a></sup>) for a target
 query distribution. IVFs are used in nearest-neighbour search to cluster a database, and to map each query to a few
 of these clusters, so that the search avoids comparing the query with the whole database. The classic IVF clusters
 the database with k-means, and routes each query to its closest centroids (the mean vector of each cluster). CwA
@@ -316,7 +322,7 @@ solves the following problem, where the sum runs over the \(n_{\text{train}}\) t
 balanced assignment of the database vectors to the clusters.</p>
 
 <p><b>The auction.</b> With \(f_\theta\) fixed, finding the best balanced \(h\) is a large assignment problem. The
-auction algorithm<sup class="cite"><a href="#ref3" id="cite3">[3]</a></sup> is a great way to solve it on GPU, and it
+auction algorithm<sup class="cite"><a href="#ref4" id="cite4">[4]</a></sup> is a great way to solve it on GPU, and it
 directly yields a discrete assignment, with no rounding step. A database vector prefers the clusters that the
 network scores high for the training queries that have this vector among their nearest neighbours. Each database
 vector bids on the cluster it prefers,
@@ -343,9 +349,9 @@ than previous methods to reach the same recall (figure at the top of this post).
 three learned partitions from
 the literature (Neural LSH, USP and BLISS).</p>
 
-<p>We also compare CwA with state-of-the-art search systems: RoarGraph<sup class="cite"><a href="#ref4" id="cite4">[4]</a></sup>,
+<p>We also compare CwA with state-of-the-art search systems: RoarGraph<sup class="cite"><a href="#ref5" id="cite5">[5]</a></sup>,
 a graph index built for OOD queries (each vector is linked to its neighbours, and the search walks the links), on
-CPU, and CAGRA<sup class="cite"><a href="#ref5" id="cite5">[5]</a></sup>, a graph
+CPU, and CAGRA<sup class="cite"><a href="#ref6" id="cite6">[6]</a></sup>, a graph
 index for GPUs. Here CwA and k-means are complete indexes: they pick the clusters, then score the vectors in them
 from compact 9-bit codes (RaBitQ, a compression of the vectors). CwA outperforms both graph indexes, especially on LAION, which has the largest
 gap between the query and database distributions.</p>
@@ -353,15 +359,15 @@ gap between the query and database distributions.</p>
 <figure>
 <div class="coef-scroll" tabindex="0" role="region" aria-label="Table 1, queries per second"><table class="coef">
   <thead>
-    <tr><th rowspan="2">Dataset</th><th colspan="3">CPU, queries per second</th><th colspan="2">GPU, millions of queries per second</th></tr>
+    <tr><th rowspan="2">Dataset</th><th colspan="3">CPU, thousands of queries per second</th><th colspan="2">GPU, thousands of queries per second</th></tr>
     <tr><th>CwA</th><th>k-means IVF</th><th>RoarGraph</th><th>CwA</th><th>CAGRA</th></tr>
   </thead>
   <tbody>
-    <tr><td>Text-to-Image</td><td><b>14,712</b></td><td>9,495</td><td>7,793</td><td><b>1.38</b></td><td>1.12</td></tr>
-    <tr><td>LAION</td><td><b>7,858</b></td><td>3,594</td><td>4,049</td><td><b>0.96</b></td><td>0.44</td></tr>
+    <tr><td>Text-to-Image</td><td><b>14.7</b></td><td>9.5</td><td>7.8</td><td><b>1,380</b></td><td>1,120</td></tr>
+    <tr><td>LAION</td><td><b>7.9</b></td><td>3.6</td><td>4.0</td><td><b>960</b></td><td>440</td></tr>
   </tbody>
 </table></div>
-  <figcaption>Queries per second at Recall@10 = 0.9, on one thread of an Intel Xeon Platinum 8462Y+ or one H100
+  <figcaption>Thousands of queries per second at Recall@10 = 0.9, on one thread of an Intel Xeon Platinum 8462Y+ or one H100
   GPU. CwA uses 4,096 clusters on CPU and 16,384 on GPU. CwA and k-means score the vectors of the selected clusters
   from 9-bit RaBitQ codes, while RoarGraph and CAGRA search the full vectors. All are compared at the same recall.
   On LAION, CwA serves 1.9&times; as many queries as RoarGraph on CPU, and 2.2&times; as many as CAGRA on GPU.
@@ -371,15 +377,16 @@ gap between the query and database distributions.</p>
 <p>On in-distribution queries, we highlight that classic graph libraries such as GLASS outperform IVF methods on
 CPU, and that on GPU CwA beats CAGRA on SIFT but not on Deep (Appendix B.2 of the paper). CwA is particularly
 interesting when the queries and the database come from different distributions. This is why we specifically
-recommend CwA for out-of-distribution queries.</p>
+recommend CwA for out-of-distribution queries. RoarGraph (released in 2024) could probably be optimized further on CPU, but like most
+graph methods it is not suited to the GPU.</p>
 
 <h2>Limitations</h2>
-<p><b>Supervised training requires a lot of labelled data.</b> Every training query must come with its true nearest
-neighbours in the database, and computing them is a cost of its own. CwA uses 5M training queries for an index of
-1M vectors, 20M for 10M, and 50M for 100M.</p>
-<p><b>The auction requires a lot of GPU RAM.</b> Its input, the score of every database vector for every cluster,
-grows with the index, so the number of GPUs must grow quickly: one H100 at 1M vectors, eight at 10M. This caps CwA
-at 10M vectors, and at 100M with a product variant described in the paper.</p>
+<p><b>Supervised training requires a lot of labelled data, and the auction a lot of GPU RAM.</b> Every training
+query must come with its true nearest neighbours in the database, and computing them is a cost of its own: CwA
+uses 5M training queries for an index of 1M vectors, 20M for 10M, and 50M for 100M. The auction's input, the score
+of every database vector for every cluster, also grows with the index, so the number of GPUs must grow quickly:
+one H100 at 1M vectors, eight at 10M. This caps CwA at 10M vectors, and at 100M with a product variant described
+in the paper.</p>
 <p><b>The database is fixed, and representative queries are needed.</b> New vectors cannot be added to the partition
 without retraining, and CwA needs a representative sample of the queries it will serve. Without one, k-means
 remains the safer choice.</p>
@@ -394,7 +401,7 @@ recently released e-means-balanced, a lightning fast balanced clustering method 
 latency variance over k-means IVF, while being trained faster. e-means-balanced solves the main issue with
 previous balanced clustering methods: they were far too expensive to train.</p>
 <p>It is described in
-<a href="https://arxiv.org/html/2611.09501v2#A2" target="_blank" rel="noopener">Appendix B of our e-means paper</a><sup class="cite"><a href="#ref6" id="cite6">[6]</a></sup>.
+<a href="https://arxiv.org/html/2611.09501v2#A2" target="_blank" rel="noopener">Appendix B of our e-means paper</a><sup class="cite"><a href="#ref7" id="cite7">[7]</a></sup>.
 It achieves balance without combinatorial
 optimization, with a simple gradient step on one bias per cluster, which penalizes oversized clusters and favors
 underpopulated ones
@@ -430,8 +437,8 @@ predictable
 <a href="https://e-means.github.io/balanced.html" target="_blank" rel="noopener">e-means-balanced post</a>.</p>
 
 <h2>Conclusion</h2>
-<p>This work raises the ceiling on what an IVF can achieve on out-of-distribution queries. It is not yet practical at very large scale, because of the amount of training data needed, the memory the
-auction needs during training, and the cost of labelling the training data.</p>
+<p>This work raises the ceiling on what an IVF can achieve on out-of-distribution queries. It is mostly adapted to midscale indexes because it is resource-intensive at large scale (due to required
+memory and labelling cost).</p>
 
 <h2 id="code">Code</h2>
 <p>The CwA code is not public yet. We are putting an optimized GPU implementation of the auction into faiss, for
@@ -440,11 +447,12 @@ e-means-balanced (<a href="https://github.com/facebookresearch/faiss/pull/6032" 
 <h2>References</h2>
 <ol class="refs">
   <li id="ref1">S. Bessa, P. Fernandez, G. Szilvasy, M. Douze, H. J&eacute;gou. "Cluster with Auctions for Vector Search." <em>NeurIPS</em>, 2026. <em>arXiv:2607.13728</em>. <a href="#cite1" aria-label="Back to the text">&uarr;</a></li>
-  <li id="ref2">J. Sivic, A. Zisserman. "Video Google: A Text Retrieval Approach to Object Matching in Videos." <em>ICCV</em>, 2003. <a href="#cite2" aria-label="Back to the text">&uarr;</a></li>
-  <li id="ref3">D. P. Bertsekas. "The auction algorithm: A distributed relaxation method for the assignment problem." <em>Annals of Operations Research</em>, 14(1):105&ndash;123, 1988. <a href="#cite3" aria-label="Back to the text">&uarr;</a></li>
-  <li id="ref4">M. Chen, K. Zhang, Z. He, Y. Jing, X. S. Wang. "RoarGraph: A Projected Bipartite Graph for Efficient Cross-Modal Approximate Nearest Neighbor Search." <em>Proceedings of the VLDB Endowment</em>, 17(11):2735&ndash;2749, 2024. <a href="#cite4" aria-label="Back to the text">&uarr;</a></li>
-  <li id="ref5">H. Ootomo, A. Naruse, C. Nolet, R. Wang, T. Feher, Y. Wang. "CAGRA: Highly Parallel Graph Construction and Approximate Nearest Neighbor Search for GPUs." <em>ICDE</em>, 2024. <a href="#cite5" aria-label="Back to the text">&uarr;</a></li>
-  <li id="ref6">S. Bessa, P.-E. Mazar&eacute;, G. Szilvasy, L. Cabannes, H. Touvron, D. Picard, M. Douze, H. J&eacute;gou. "e-means: outperforming k-means (in one-tenth the epochs)." <em>arXiv:2611.09501</em>, 2026. <a href="#cite6" aria-label="Back to the text">&uarr;</a></li>
+  <li id="ref2">A. Moffat, J. Zobel. "Self-indexing inverted files for fast text retrieval." <em>ACM Transactions on Information Systems</em>, 14(4):349&ndash;379, 1996. <a href="#cite2" aria-label="Back to the text">&uarr;</a></li>
+  <li id="ref3">J. Sivic, A. Zisserman. "Video Google: A Text Retrieval Approach to Object Matching in Videos." <em>ICCV</em>, 2003. <a href="#cite3" aria-label="Back to the text">&uarr;</a></li>
+  <li id="ref4">D. P. Bertsekas. "The auction algorithm: A distributed relaxation method for the assignment problem." <em>Annals of Operations Research</em>, 14(1):105&ndash;123, 1988. <a href="#cite4" aria-label="Back to the text">&uarr;</a></li>
+  <li id="ref5">M. Chen, K. Zhang, Z. He, Y. Jing, X. S. Wang. "RoarGraph: A Projected Bipartite Graph for Efficient Cross-Modal Approximate Nearest Neighbor Search." <em>Proceedings of the VLDB Endowment</em>, 17(11):2735&ndash;2749, 2024. <a href="#cite5" aria-label="Back to the text">&uarr;</a></li>
+  <li id="ref6">H. Ootomo, A. Naruse, C. Nolet, R. Wang, T. Feher, Y. Wang. "CAGRA: Highly Parallel Graph Construction and Approximate Nearest Neighbor Search for GPUs." <em>ICDE</em>, 2024. <a href="#cite6" aria-label="Back to the text">&uarr;</a></li>
+  <li id="ref7">S. Bessa, P.-E. Mazar&eacute;, G. Szilvasy, L. Cabannes, H. Touvron, D. Picard, M. Douze, H. J&eacute;gou. "e-means: outperforming k-means (in one-tenth the epochs)." <em>arXiv:2611.09501</em>, 2026. <a href="#cite7" aria-label="Back to the text">&uarr;</a></li>
 </ol>
 
 <div class="footnote">
