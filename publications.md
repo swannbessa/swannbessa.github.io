@@ -7,7 +7,7 @@ permalink: /publications/
 # Publications
 
 <div class="pub">
-  <p class="pub-authors"><span class="me">S. Bessa</span>, P.-E. Mazare, G. Szilvasy, H. Touvron, L. Cabannes, D. Picard, M. Douze, H. Jégou</p>
+  <p class="pub-authors"><span class="me">S. Bessa</span>, P.-E. Mazare, G. Szilvasy, L. Cabannes, H. Touvron, D. Picard, M. Douze, H. Jégou</p>
   <p class="entry-title"><i>e</i>-means: Outperforming k-means (in One-Tenth the Epochs)</p>
   <p class="entry-venue">ICLR 2027 (submission)</p>
   <p><i>e</i>-means is a modern optimization rule for k-means, built around mini-batches with an exponential moving average rule.</p>
