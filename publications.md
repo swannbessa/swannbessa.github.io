@@ -18,7 +18,7 @@ permalink: /publications/
   <p class="pub-authors"><span class="me">S. Bessa</span>, P. Fernandez, G. Szilvasy, M. Douze, H. Jégou</p>
   <p class="entry-title">Cluster with Auctions for Vector Search<img class="entry-logo" src="{{ '/assets/cwa-logo.png' | relative_url }}" alt="CwA logo: an auction gavel fanned by colored cluster graphs"></p>
   <p class="entry-venue">NeurIPS 2026</p>
-  <p class="entry-meta"><a href="https://arxiv.org/abs/2607.13728">arXiv:2607.13728</a></p>
+  <p class="entry-meta"><a href="https://arxiv.org/abs/2607.13728">arXiv:2607.13728</a> · <a href="https://github.com/swannbessa/cluster_with_auctions">Code</a></p>
   <img class="pub-figure" src="{{ '/assets/cwa-figure.png' | relative_url }}" alt="CwA alternates training the neural probing function and solving the auction assignment">
 </div>
 
