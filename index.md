@@ -27,6 +27,7 @@ title: Swann Bessa
 
 ## News
 
+- **2026 (Nov.)** — e-means is out ! [arXiv](https://arxiv.org/abs/2611.09501) · [Code](https://github.com/facebookresearch/faiss/tree/main/contrib/e_means)
 - **2026 (Sep.)** — Submitted e-means to ICLR. Really proud of this work, k-means is very widely used in industrial applications, and e-means beats it in about 10x less epochs on a wide range of scales and datasets. Can't wait to release it publicly in early November.
 - **2026** — "Cluster with Auctions for Vector Search" accepted at NeurIPS 2026.
 - **2026 (Jun.)** — Started my PhD at FAIR & Ecole des Ponts, on large-scale clustering and vector search.
